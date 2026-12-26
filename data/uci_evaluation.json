@@ -1,0 +1,121 @@
+{
+  "title": "Individual Household Electric Power Consumption",
+  "authors": "Georges Hebrail and Alice Berard (2006)",
+  "doi": "10.24432/C58K54",
+  "url": "https://doi.org/10.24432/C58K54",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "archive_url": "https://archive.ics.uci.edu/static/public/235/individual+household+electric+power+consumption.zip",
+  "archive_sha256": "9f84b46ade8a2d8e1286ec4b2b6c2987a45a755c59f263be3b3b3d10dfbda3ff",
+  "csv_sha256": "60d040d0f81543e5233558fde0b08129f1c65f8844f3edc50d96850355016b58",
+  "hours": 1311,
+  "start": "2008-08-31T19:00",
+  "end": "2008-10-25T09:00",
+  "time_zone": "Source local wall-clock time (Sceaux, France; no UTC conversion)",
+  "aggregation": "First contiguous run of 1,440 complete hourly bins, or longest run if shorter; sum of 60 minute-average kW values / 60 = kWh. No imputation.",
+  "metrics": {
+    "methods": [
+      {
+        "name": "Fixed threshold",
+        "precision": 0.0897,
+        "recall": 0.6364,
+        "f1": 0.1573,
+        "tn": 312,
+        "fp": 71,
+        "fn": 4,
+        "tp": 7
+      },
+      {
+        "name": "Room-hour Z-score",
+        "precision": 0.1875,
+        "recall": 0.5455,
+        "f1": 0.2791,
+        "tn": 357,
+        "fp": 26,
+        "fn": 5,
+        "tp": 6
+      },
+      {
+        "name": "Raw Isolation Forest",
+        "precision": 0.1786,
+        "recall": 0.4545,
+        "f1": 0.2564,
+        "tn": 360,
+        "fp": 23,
+        "fn": 6,
+        "tp": 5
+      },
+      {
+        "name": "Contextual Isolation Forest",
+        "precision": 0.2333,
+        "recall": 0.6364,
+        "f1": 0.3415,
+        "tn": 360,
+        "fp": 23,
+        "fn": 4,
+        "tp": 7
+      }
+    ],
+    "sensitivity": [
+      {
+        "contamination": 0.01,
+        "name": "Contextual",
+        "precision": 0.35,
+        "recall": 0.6364,
+        "f1": 0.4516,
+        "tn": 370,
+        "fp": 13,
+        "fn": 4,
+        "tp": 7
+      },
+      {
+        "contamination": 0.02,
+        "name": "Contextual",
+        "precision": 0.2414,
+        "recall": 0.6364,
+        "f1": 0.35,
+        "tn": 361,
+        "fp": 22,
+        "fn": 4,
+        "tp": 7
+      },
+      {
+        "contamination": 0.05,
+        "name": "Contextual",
+        "precision": 0.2093,
+        "recall": 0.8182,
+        "f1": 0.3333,
+        "tn": 349,
+        "fp": 34,
+        "fn": 2,
+        "tp": 9
+      },
+      {
+        "contamination": 0.1,
+        "name": "Contextual",
+        "precision": 0.1724,
+        "recall": 0.9091,
+        "f1": 0.2899,
+        "tn": 335,
+        "fp": 48,
+        "fn": 1,
+        "tp": 10
+      }
+    ],
+    "samples": 394,
+    "positives": 11,
+    "train_fraction": 0.7,
+    "guard": 1.8,
+    "contamination": 0.02,
+    "features": [
+      "kWh",
+      "Hour",
+      "Weekend",
+      "Deviation",
+      "Ratio",
+      "Rolling 6 readings"
+    ],
+    "note": "Measured household background, synthetic 2–7× spikes in held-out hours. Unlabelled naturally unusual observations may exist; this is not validated real fault accuracy. French local hour preserved for context.",
+    "seed": 42
+  }
+}

@@ -1,0 +1,21 @@
+name: Optional UCI household evaluation
+on: workflow_dispatch
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Download official UCI dataset
+        run: |
+          curl -fL --retry 3 'https://archive.ics.uci.edu/static/public/235/individual+household+electric+power+consumption.zip' -o uci.zip
+          unzip -j uci.zip -d uci
+          if [ ! -f uci/household_power_consumption.txt ]; then unzip -j uci/household_power_consumption.zip -d uci; fi
+      - run: python scripts/evaluate_uci.py uci/household_power_consumption.txt --output docs/uci-results.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: uci-evaluation
+          path: docs/uci-results.json

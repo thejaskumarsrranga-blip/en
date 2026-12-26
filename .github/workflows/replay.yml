@@ -1,0 +1,51 @@
+name: EnergyGuard meter replay
+on:
+  workflow_dispatch:
+    inputs:
+      room:
+        description: Registered dedicated demo room ID
+        required: true
+        default: REPLAY01
+      mode:
+        description: Meter protocol
+        type: choice
+        options:
+          - interval
+          - cumulative
+          - hourly
+        default: interval
+      start:
+        description: Historical IST-hour start, e.g. 2026-11-28T08:00:00+05:30
+        required: true
+        default: '2026-11-28T08:00:00+05:30'
+      hours:
+        description: Whole hours to replay (1–24)
+        required: true
+        default: '2'
+      send:
+        description: Send to live service (otherwise dry-run)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    env:
+      ROOM: ${{ inputs.room }}
+      MODE: ${{ inputs.mode }}
+      START: ${{ inputs.start }}
+      HOURS: ${{ inputs.hours }}
+      SEND: ${{ inputs.send }}
+      EG_REPLAY_URL: ${{ vars.EG_REPLAY_URL }}
+      EG_REPLAY_KEY: ${{ secrets.EG_REPLAY_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run replay
+        run: |
+          extra=()
+          if [ "$SEND" = "true" ]; then extra+=(--send); fi
+          python scripts/replay_meter.py --room "$ROOM" --mode "$MODE" --start "$START" --hours "$HOURS" "${extra[@]}"

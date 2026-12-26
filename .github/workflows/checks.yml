@@ -1,0 +1,37 @@
+name: EnergyGuard checks
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: energyguard
+          POSTGRES_PASSWORD: testpassword
+          POSTGRES_DB: energyguard_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U energyguard -d energyguard_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://energyguard:testpassword@localhost:5432/energyguard_test?sslmode=disable
+      DB_SSLMODE: disable
+      RUN_DB_TESTS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements.txt pytest==8.3.5
+      - run: python -m compileall -q app.py db.py ml.py reference.py migrations.py metering.py meter_store.py csv_import.py scripts tests
+      - run: node --check static/js/app.js && node --check static/js/pwa.js && node --check static/sw.js
+      - run: python -m pytest -q
+      - name: UI DOM smoke test (development only)
+        run: |
+          npm install --prefix /tmp/eg-domtest --no-audit --no-fund --ignore-scripts jsdom@26.1.0
+          NODE_PATH=/tmp/eg-domtest/node_modules node tests/ui_smoke.cjs
